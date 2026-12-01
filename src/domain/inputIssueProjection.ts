@@ -583,13 +583,51 @@ const projectUnionIssue = (
     activeErrors = narrowed;
   }
 
-  return uniqueIssues(
-    activeErrors.flatMap((branch) =>
+  const branches = activeErrors.map((branch) =>
+    uniqueIssues(
       branch.flatMap((branchIssue) =>
         projectChildIssue(nestedIssue(issue, branchIssue, budget)),
       ),
     ),
   );
+  return (
+    alternativeRequiredArguments(branches, path, budget) ??
+    uniqueIssues(branches.flat())
+  );
+};
+
+/**
+ * Alternatives that each fail only for a different omitted argument require
+ * one of those arguments, not all of them.
+ */
+const alternativeRequiredArguments = (
+  branches: readonly (readonly AnalysisInputIssue[])[],
+  path: readonly (string | number)[],
+  budget?: { remaining: number },
+): readonly AnalysisInputIssue[] | undefined => {
+  if (branches.length < 2) return undefined;
+  const keys: string[] = [];
+  for (const [issue, ...others] of branches) {
+    const key = issue?.path.at(-1);
+    if (
+      others.length > 0 ||
+      issue?.reason !== "missing_argument" ||
+      issue.path.length !== path.length + 1 ||
+      typeof key !== "string" ||
+      keys.includes(key)
+    )
+      return undefined;
+    keys.push(key);
+  }
+  chargeExpectedValuesBudget(path, keys, budget);
+  return [
+    {
+      path,
+      reason: "missing_argument",
+      expected: keys,
+      message: `Provide one of ${keys.join(", ")}.`,
+    },
+  ];
 };
 
 const projectIssue = (

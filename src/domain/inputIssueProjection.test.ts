@@ -469,6 +469,45 @@ describe("discriminated union input issue projection", () => {
     ]);
   });
 
+  it("requires one of the arguments that alternatives each require", () => {
+    const shape = z.strictObject({
+      artifact: z.string().optional(),
+      members: z.string().optional(),
+    });
+    const schema = z.strictObject({
+      sources: z.union([
+        shape.extend({ artifact: z.string() }),
+        shape.extend({ members: z.string() }),
+      ]),
+    });
+    const project = (input: Record<string, unknown>) => {
+      const parsed = schema.safeParse(input);
+      if (parsed.success) throw new Error("expected invalid input");
+      return projectInputIssues(parsed.error.issues, input);
+    };
+    expect(project({ sources: {} })).toEqual([
+      {
+        path: ["sources"],
+        reason: "missing_argument",
+        expected: ["artifact", "members"],
+        message: "Provide one of artifact, members.",
+      },
+    ]);
+    // Another failure in an alternative keeps the per-alternative issues.
+    expect(project({ sources: { members: 1 } })).toEqual([
+      {
+        path: ["sources", "artifact"],
+        reason: "missing_argument",
+        expected: "string",
+      },
+      {
+        path: ["sources", "members"],
+        reason: "invalid_type",
+        expected: "string",
+      },
+    ]);
+  });
+
   it("narrows branches when union includes a strict object variant without the discriminator key", () => {
     const schema = z.union([
       z.strictObject({
