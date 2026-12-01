@@ -579,6 +579,17 @@ const projectUnionIssue = (
         narrowed = payloadNarrowed;
       }
     }
+    // An omitted discriminator selects the alternatives that admit its
+    // omission, such as one that defaults it; the input chose no other.
+    if (narrowed.length > 1)
+      narrowed = narrowUnionBranches(
+        narrowed,
+        targetValue,
+        budget,
+        CANDIDATE_DISCRIMINATOR_KEYS.filter(
+          (key) => !Object.hasOwn(targetValue, key),
+        ),
+      );
 
     activeErrors = narrowed;
   }
