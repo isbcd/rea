@@ -36,6 +36,7 @@ import {
   endsInsideGodotPckMagic,
   hasGodotPckHeader,
 } from "./godotPckFormat.js";
+import { hasQtResourceMagic } from "./qtResourceFormat.js";
 import { nesContainerFormat, parseInesLayout } from "./inesContainer.js";
 import { type MegaDriveLayout, recognizeMegaDriveRom } from "./megaDriveRom.js";
 import { hasGameBoyRomSignature } from "./gameBoyRomHeader.js";
@@ -557,6 +558,7 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
     !claimsExecutableHeader(prefix, fileSize)
       ? { state: "recognized", format: "ext4" }
       : undefined,
+  when("qt-rcc", hasQtResourceMagic),
   when("game-boy-rom", hasGameBoyRomSignature),
   whenClaimed("gba-rom", gbaRomRecognition),
   when("nds", hasNdsHeader),

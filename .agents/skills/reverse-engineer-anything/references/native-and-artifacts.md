@@ -1255,6 +1255,7 @@ command. It explains supported inputs, recoverable fields, and coverage limits.
 - [UBI images](https://github.com/morluto/rea/blob/main/docs/guides/firmware/ubi-images.md)
 - [Linux romfs images](https://github.com/morluto/rea/blob/main/docs/guides/firmware/romfs-images.md)
 - [ext4 images](https://github.com/morluto/rea/blob/main/docs/guides/firmware/ext4-images.md)
+- [Qt resources](https://github.com/morluto/rea/blob/main/docs/guides/native/qt-resources.md): `inspect_artifact` on a Qt program or library lists its embedded QML and other files
 
 ### Executable formats
 
